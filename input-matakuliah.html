@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>KRS Online USK - Input Mata Kuliah</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 32px; background:#f7f7fb; color:#222; }
+    .card { background: #fff; padding: 20px; border-radius:8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); max-width:700px; margin:auto; }
+    h1 { font-size:20px; margin-bottom:12px; }
+    label { display:block; margin-top:12px; font-weight:600; }
+    input[type="text"], select { width:100%; padding:8px 10px; margin-top:6px; border:1px solid #d1d5db; border-radius:6px; box-sizing:border-box; }
+    .row { display:flex; gap:12px; }
+    .row > div { flex:1; }
+    .btn { margin-top:16px; padding:10px 14px; border:none; border-radius:6px; cursor:pointer; }
+    .btn-primary { background:#2563eb; color:#fff; }
+    .help { font-size:13px; color:#6b7280; margin-top:8px; }
+    .error { color:#b91c1c; font-size:13px; margin-top:6px; display:none; }
+    table { width:100%; border-collapse:collapse; margin-top:18px; }
+    th, td { border:1px solid #e5e7eb; padding:8px; text-align:left; font-size:14px; }
+    th { background:#f3f4f6; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Form Input Mata Kuliah — KRS Online USK</h1>
+
+    <form id="krsForm">
+      <label for="nim">NIM</label>
+      <input id="nim" name="nim" type="text" placeholder="contoh: 12220001" maxlength="12" />
+
+      <label for="nama">Nama Mahasiswa</label>
+      <input id="nama" name="nama" type="text" placeholder="Nama lengkap" />
+
+      <div class="row">
+        <div>
+          <label for="kode">Kode Mata Kuliah</label>
+          <input id="kode" name="kode" type="text" placeholder="contoh: IF101" />
+        </div>
+        <div>
+          <label for="sks">SKS</label>
+          <select id="sks" name="sks">
+            <option value="">-- Pilih SKS --</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="dosen">Dosen</label>
+      <input id="dosen" name="dosen" type="text" placeholder="Nama dosen pengampu" />
+
+      <div class="help">Periksa kembali data sebelum simpan. Field wajib: NIM, Nama, Kode Mata Kuliah, SKS.</div>
+      <div class="error" id="errBox"></div>
+
+      <button class="btn btn-primary" type="submit">Simpan Mata Kuliah</button>
+    </form>
+
+    <table id="tblKrs" aria-live="polite">
+      <thead>
+        <tr><th>No</th><th>NIM</th><th>Nama</th><th>Kode MK</th><th>SKS</th><th>Dosen</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    const form = document.getElementById('krsForm');
+    const errBox = document.getElementById('errBox');
+    const tbody = document.querySelector('#tblKrs tbody');
+    let rows = [];
+
+    function validate(data) {
+      const errors = [];
+      if (!data.nim || !/^\d{6,12}$/.test(data.nim.trim())) errors.push('NIM wajib (6-12 digit).');
+      if (!data.nama || data.nama.trim().length < 3) errors.push('Nama wajib (min 3 karakter).');
+      if (!data.kode || data.kode.trim().length < 2) errors.push('Kode mata kuliah wajib.');
+      if (!data.sks) errors.push('Pilih jumlah SKS.');
+      return errors;
+    }
+
+    function renderTable() {
+      tbody.innerHTML = '';
+      rows.forEach((r,i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${i+1}</td><td>${r.nim}</td><td>${r.nama}</td><td>${r.kode}</td><td>${r.sks}</td><td>${r.dosen}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      errBox.style.display = 'none';
+      const data = {
+        nim: form.nim.value.trim(),
+        nama: form.nama.value.trim(),
+        kode: form.kode.value.trim().toUpperCase(),
+        sks: form.sks.value,
+        dosen: form.dosen.value.trim()
+      };
+
+      const errors = validate(data);
+      if (errors.length) {
+        errBox.textContent = errors.join(' ');
+        errBox.style.display = 'block';
+        return;
+      }
+
+      rows.push(data);
+      renderTable();
+      form.reset();
+      form.nim.focus();
+    });
+  </script>
+</body>
+</html>
